@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class StoreBookRequest extends FormRequest
 {
@@ -22,12 +23,21 @@ class StoreBookRequest extends FormRequest
      */
     public function rules(): array
     {
+        $book = $this->route('book');
+        $isbnRule = Rule::unique('books', 'isbn');
+
+        if ($book) {
+            $isbnRule->ignore($book);
+        }
+
         return [
             'title'  => 'required|string|max:255',
             'author' => 'required|string|max:255',
             'year'   => 'nullable|integer|min:1000',
             'category_id' => 'nullable|exists:categories,id',
             'cover' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
+            'isbn' => ['nullable', 'string', 'max:20', $isbnRule],
+            'copies' => 'required|integer|min:0',
         ];
     }
 }

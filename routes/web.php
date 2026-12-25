@@ -20,13 +20,23 @@ Route::get('/', function () {
     return view('welcome');
 });
 
+Route::get('/books', [BookController::class, 'index'])
+    ->name('books.index');
+
 Route::middleware('auth')->group(function () {
-    Route::resource('books', BookController::class)
-        ->except(['destroy']);
-    // any other route that changes data goes in here too
+    Route::get('/books/create', [BookController::class, 'create'])
+        ->name('books.create');
+    Route::post('/books', [BookController::class, 'store'])
+        ->name('books.store');
+    Route::get('/books/{book}/edit', [BookController::class, 'edit'])
+        ->name('books.edit');
+    Route::put('/books/{book}', [BookController::class, 'update'])
+        ->name('books.update');
 });
 
-Route::middleware(['auth', 'admin'])->group(function () {
-    Route::delete('/books/{book}', [BookController::class, 'destroy'])
-        ->name('books.destroy');
-});
+Route::get('/books/{book}', [BookController::class, 'show'])
+    ->name('books.show');
+
+Route::delete('/books/{book}', [BookController::class, 'destroy'])
+    ->middleware(['auth', 'admin'])
+    ->name('books.destroy');

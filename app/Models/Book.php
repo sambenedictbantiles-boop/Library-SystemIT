@@ -9,7 +9,7 @@ class Book extends Model
 {
     use HasFactory;          // Laravel wrote this line - keep it
 
-    protected $fillable = ['title', 'author', 'year', 'cover', 'category_id'];
+    protected $fillable = ['title', 'author', 'year', 'cover', 'category_id', 'isbn', 'copies'];
 
     public function category()
     {

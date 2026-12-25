@@ -12,15 +12,23 @@ class BookController extends Controller
     public function index(Request $request)
     {
         $books = Book::with('category')
-            ->when($request->search, function ($query, $search) {
-                $query->where('title', 'like', "%{$search}%")
-                    ->orWhere('author', 'like', "%{$search}%");
+            ->when($request->filled('search'), function ($query) use ($request) {
+                $search = $request->input('search');
+                $query->where(function ($query) use ($search) {
+                    $query->where('title', 'like', "%{$search}%")
+                        ->orWhere('author', 'like', "%{$search}%");
+                });
+            })
+            ->when($request->filled('category_id'), function ($query) use ($request) {
+                $query->where('category_id', $request->input('category_id'));
             })
             ->orderBy('title')
             ->paginate(10)
             ->withQueryString();
 
-        return view('books.index', compact('books'));
+        $categories = Category::orderBy('name')->get();
+
+        return view('books.index', compact('books', 'categories'));
     }
 
 
@@ -39,7 +47,6 @@ class BookController extends Controller
         }
         Book::create($data);
 
-        // Book::create($request->validated());
         return redirect()->route('books.index')
             ->with('success', 'Book added.');
     }
